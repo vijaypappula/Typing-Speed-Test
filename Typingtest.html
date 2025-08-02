@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Typing Speed Test</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f0f0f0;
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    #quote {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      font-size: 18px;
+      line-height: 1.6;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    #input-area {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+    #timer {
+      font-size: 20px;
+      text-align: center;
+      margin-bottom: 10px;
+      font-weight: bold;
+      color: #444;
+    }
+    #result {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 18px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>⌨️ Typing Speed Test</h1>
+  <div id="quote">Click "Start" to begin typing...</div>
+  <textarea id="input-area" rows="6" placeholder="Start typing here..." disabled></textarea>
+  <div id="timer"></div>
+  <div style="text-align:center;">
+    <button onclick="startTest()">Start</button>
+    <button onclick="submitTest()">Submit</button>
+    <button onclick="resetTest()">Reset</button>
+  </div>
+  <div id="result"></div>
+
+  <script>
+    const passages = [
+      
+  "The sun rose slowly over the mountains as birds began to sing. A new day had arrived, bringing with it endless opportunities. Every moment is a fresh start, a chance to grow and become something better than yesterday.",
+  
+  "Typing speed improves through daily practice and focused repetition. Using all fingers helps maintain balance and accuracy. Looking at the screen instead of the keyboard builds muscle memory. Each word typed brings you closer to perfecting your typing skills effortlessly.",
+  
+  "A calm mind leads to better thinking and productivity. Taking breaks, deep breaths, and staying hydrated can refresh your focus. Great things are achieved not through stress but through steady, thoughtful action guided by purpose and mental clarity always.",
+  
+  "Technology advances quickly, shaping the world around us in ways both subtle and profound. Learning how to adapt, explore, and understand emerging tools keeps us relevant. Curiosity and a willingness to learn are the keys to staying ahead today.",
+  
+  "In the heart of the forest, animals live in harmony. Trees provide shelter, rivers offer water, and nature balances itself beautifully. When humans respect these ecosystems, life thrives. Conservation begins with small actions and grows into global responsibility for everyone.",
+  
+  "Discipline is doing what needs to be done, even when you don’t feel like doing it. It's the foundation of success and personal growth. With discipline, dreams become plans, and plans turn into actions that lead to long-term achievement.",
+  
+  "The sky turned orange as the sun set behind distant hills. Wind rustled the leaves while stars began to twinkle above. Silence filled the air, broken only by crickets. Peace settled in as the world slowed down for rest.",
+  
+  "Reading strengthens the mind, enhances vocabulary, and sparks imagination. Books are windows into different lives, thoughts, and cultures. Reading regularly develops empathy and critical thinking, helping individuals connect ideas and explore new perspectives far beyond their own lived experiences.",
+  
+  "A good developer writes clean, understandable code. Comments, consistent naming, and logical structure make code maintainable. Solving problems is important, but solving them clearly is crucial. Code is read more often than it's written, so clarity should always be prioritized.",
+  
+  "Leadership is about inspiring others to grow and succeed. It involves listening, guiding, and setting examples through actions. A true leader creates space for others to shine, encourages collaboration, and builds trust by staying accountable, honest, and humble always.",
+    
+  "Healthy habits start with small decisions. Drinking water, getting enough sleep, and moving your body daily all contribute to well-being. A consistent routine builds energy and focus. Taking care of your mind and body helps you perform at your best.",
+  
+  "Creativity is not limited to artists. It lives in problem-solving, communication, and innovation. When you explore new ideas without fear of being wrong, creativity grows. Curiosity fuels the imagination, and the imagination can turn dreams into reality with persistence.",
+  
+  "Teamwork brings diverse strengths together to solve problems efficiently. When each member feels valued, trust grows. Listening actively, communicating clearly, and supporting one another are keys to success. Great teams win not just through talent, but through strong collaboration and unity.",
+  
+  "Time is the most valuable resource we have. Unlike money, it cannot be earned back. Spend time on what truly matters—relationships, learning, and creating memories. A productive life is not about being busy, but about being meaningful and intentional.",
+  
+  "Music connects people across cultures and generations. A song can evoke deep emotions, bring back memories, or motivate action. Whether played softly or loudly, music speaks where words fail, reminding us we’re never alone in how we feel inside.",
+  
+  "Success begins with self-belief. You don’t need to be perfect—just persistent. Small daily actions compound over time, building momentum. When doubt arises, return to your purpose and keep going. You are capable of far more than you imagine right now.",
+  
+  "A journey of growth takes time, patience, and reflection. Celebrate progress, not just results. Mistakes are milestones that mark your evolution. Surround yourself with positive influences and remember: you are always learning, always evolving, and always one step closer to success.",
+  
+  "Kindness costs nothing but creates powerful impact. A smile, compliment, or simple act of help can brighten someone’s day. The world becomes better when compassion spreads. Never underestimate your ability to make a difference through genuine, thoughtful human connection daily.",
+  
+  "Curiosity fuels discovery. Asking questions leads to understanding. Don’t be afraid to explore, research, and challenge assumptions. Every new skill begins with not knowing. The more you seek knowledge, the more confident and adaptable you become in a changing world."
+
+    ];
+
+    let quote = "";
+    let startTime, timer, timeLeft = 60, timerRunning = false;
+
+    function startTest() {
+      quote = passages[Math.floor(Math.random() * passages.length)];
+      document.getElementById("quote").textContent = quote;
+      const input = document.getElementById("input-area");
+      input.value = "";
+      input.disabled = false;
+      input.focus();
+      startTime = new Date().getTime();
+      timeLeft = 60;
+      timerRunning = true;
+      updateTimerDisplay();
+      timer = setInterval(updateTimer, 1000);
+      document.getElementById("result").textContent = "";
+    }
+
+    function updateTimer() {
+      timeLeft--;
+      updateTimerDisplay();
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        finishTest(false); // not completed
+      }
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById("timer").textContent = `⏱️ Time Left: ${timeLeft}s`;
+    }
+
+    function resetTest() {
+      clearInterval(timer);
+      document.getElementById("input-area").value = "";
+      document.getElementById("input-area").disabled = true;
+      document.getElementById("quote").textContent = "Click 'Start' to begin typing...";
+      document.getElementById("timer").textContent = "";
+      document.getElementById("result").textContent = "";
+      timerRunning = false;
+    }
+
+    function submitTest() {
+      if (timerRunning) {
+        clearInterval(timer);
+        finishTest(true);
+      }
+    }
+
+    function finishTest(completed) {
+      const input = document.getElementById("input-area");
+      input.disabled = true;
+      timerRunning = false;
+
+      const typedText = input.value.trim();
+      const endTime = new Date().getTime();
+      const timeTaken = (endTime - startTime) / 1000;
+      const words = typedText.split(/\s+/).length;
+      const speed = Math.round((words / timeTaken) * 60);
+      const accuracy = Math.round((typedText.length / quote.length) * 100);
+
+      document.getElementById("result").innerHTML = completed
+        ? `✅ Submitted!<br>⏱️ Time: ${timeTaken.toFixed(2)} seconds<br>📏 Words: ${words}<br>🚀 Speed: ${speed} WPM<br>🎯 Accuracy: ${accuracy}%`
+        : `⏱️ Time's up!<br>📏 Words Typed: ${words}<br>🎯 Accuracy: ${accuracy}%<br>Try again to improve!`;
+    }
+
+    document.getElementById("input-area").addEventListener("input", function () {
+      if (!timerRunning) return;
+      if (this.value.trim() === quote) {
+        clearInterval(timer);
+        finishTest(true); // completed early
+      }
+    });
+  </script>
+</body>
+</html>
